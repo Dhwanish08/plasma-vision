@@ -4,6 +4,14 @@ Scientific instrumentation dashboard and interactive 3D visualization for a **si
 
 This repository is a monorepo with independently runnable and deployable **frontend** (React + TypeScript + Vite + Three.js/R3F) and **backend** (Python + FastAPI) services.
 
+## Live Demo
+
+- **Frontend (Vercel):** https://plasma-vision.vercel.app/
+- **Backend API Docs (Render):** https://plasma-vision.onrender.com/api/docs
+- **Health Check:** https://plasma-vision.onrender.com/api/health
+
+> *Note:* The backend runs on Render's free tier and may spin down after inactivity; the first request after sleep can take ~30–60 seconds to wake up.
+
 ## Disclaimer & Scientific Honesty
 
 > **Synthetic Simulator Only:** The backend telemetry engine generates **illustrative synthetic signals** (smooth bounded sinusoids with controlled seeded Gaussian noise) for software development, UI prototyping, and visualization.
