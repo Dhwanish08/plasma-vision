@@ -9,7 +9,7 @@ interface TelemetryViewProps {
 
 export function TelemetryView({ telemetry }: TelemetryViewProps) {
   return (
-    <div className="mx-auto max-w-[1440px] space-y-5">
+    <div className="mx-auto max-w-[1380px] space-y-10">
       <ControlBar
         wsState={telemetry.wsState}
         reconnectAttempt={telemetry.reconnectAttempt}
@@ -21,7 +21,7 @@ export function TelemetryView({ telemetry }: TelemetryViewProps) {
         onRefresh={() => void telemetry.refresh()}
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-2">
         {CHANNEL_ORDER.map((channelId) => {
           const meta = CHANNEL_META[channelId];
           return (
@@ -39,22 +39,22 @@ export function TelemetryView({ telemetry }: TelemetryViewProps) {
       </div>
 
       {/* Latest Raw Frame Inspector */}
-      <section className="rounded-md border border-pv-border bg-pv-surface/95 p-4">
-        <div className="flex items-center justify-between border-b border-pv-border pb-3">
+      <section className="border-t border-pv-border pt-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
           <div>
-            <h3 className="text-sm font-semibold tracking-tight text-pv-ink">
+            <h3 className="text-[13px] font-semibold tracking-tight text-pv-ink">
               Latest Telemetry Frame (JSON)
             </h3>
-            <p className="mt-0.5 text-xs text-pv-ink-dim">
+            <p className="mt-0.5 text-[11px] text-pv-ink-dim">
               Exact payload received from WS /api/ws/telemetry or REST history
             </p>
           </div>
           <span className="font-mono text-[10px] text-pv-ink-dim tabular-nums">
-            Frontend window: {telemetry.frames.length}/{telemetry.maxFrames} frames
+            Buffer window: {telemetry.frames.length}/{telemetry.maxFrames} frames
           </span>
         </div>
 
-        <pre className="mt-3 max-h-72 overflow-auto rounded border border-pv-border bg-pv-canvas p-3 font-mono text-[11px] leading-relaxed text-pv-ink-muted">
+        <pre className="max-h-72 overflow-auto rounded-sm border border-pv-border bg-pv-surface p-4 font-mono text-[11px] leading-relaxed text-pv-ink-muted">
           {telemetry.latestFrame
             ? JSON.stringify(telemetry.latestFrame, null, 2)
             : "No telemetry frame received yet."}

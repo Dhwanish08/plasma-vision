@@ -77,21 +77,21 @@ function TelemetryReadout({ channel, reading, isConnected }: MetricItemProps) {
   const pct = Math.round(reading.norm * 100);
 
   return (
-    <div className="min-w-[116px] flex-1 px-3 py-2">
-      <div className="flex items-center justify-between gap-2">
+    <div className="min-w-[128px] flex-1 px-3 py-2">
+      <div className="flex items-center justify-between gap-2 whitespace-nowrap">
         <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-pv-ink-dim">
           {meta.shortLabel}
         </span>
         <span className="font-mono text-[9px] text-pv-ink-dim">{meta.unit}</span>
       </div>
       <div
-        className={`mt-0.5 font-mono text-sm font-semibold leading-none tabular-nums ${getValueColorClass(reading, isConnected)}`}
+        className={`mt-1 font-mono text-sm font-semibold leading-none tabular-nums ${getValueColorClass(reading, isConnected)}`}
       >
         {formatChannelValue(reading.value, meta.decimals)}
       </div>
-      <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-pv-border">
+      <div className="mt-1.5 h-[2px] w-full overflow-hidden bg-pv-surface-elevated">
         <div
-          className={`h-full rounded-full transition-[width,background-color] duration-300 ${getBarColorClass(reading, isConnected)}`}
+          className={`h-full transition-[width,background-color] duration-300 ${getBarColorClass(reading, isConnected)}`}
           style={{ width: `${reading.value !== undefined ? Math.max(4, pct) : 0}%` }}
         />
       </div>
@@ -100,8 +100,8 @@ function TelemetryReadout({ channel, reading, isConnected }: MetricItemProps) {
 }
 
 /**
- * Compact scientific instrument overlay floating above the 3D chamber viewport.
- * Separated cleanly from the Three.js scene and consumes only the shared telemetry state.
+ * Compact scientific instrument overlay harmonized with the light studio
+ * 3D Chamber backdrop.
  */
 export function ChamberOverlay({
   telemetry,
@@ -114,8 +114,7 @@ export function ChamberOverlay({
   const isBusy = pendingAction !== null;
   const isStreaming = status?.status === "streaming";
 
-  const showHonestyBanner =
-    wsState !== "connected" || visualState.isStale;
+  const showHonestyBanner = wsState !== "connected" || visualState.isStale;
 
   const bannerMessage =
     wsState === "disconnected"
@@ -130,9 +129,8 @@ export function ChamberOverlay({
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 sm:p-4">
       {/* Top row */}
       <div className="flex flex-wrap items-start justify-between gap-2">
-        {/* Chamber status cluster */}
         <div className="pointer-events-auto flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-2 rounded-md border border-pv-border/90 bg-pv-surface/85 px-3 py-2 backdrop-blur-sm">
+          <div className="flex flex-wrap items-center gap-2 rounded-sm border border-pv-viewport-border bg-pv-viewport-panel px-3 py-2 backdrop-blur-sm">
             <div>
               <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-pv-ink-dim">
                 CHM-02 · Simulated Torus
@@ -161,7 +159,7 @@ export function ChamberOverlay({
           </div>
 
           {showHonestyBanner && (
-            <div className="flex max-w-md items-start gap-2 rounded border border-pv-warn/40 bg-pv-canvas/90 px-2.5 py-1.5 font-mono text-[10px] leading-snug text-pv-warn backdrop-blur-sm">
+            <div className="flex max-w-md items-start gap-2 rounded-sm border border-pv-warn/40 bg-pv-viewport-panel px-2.5 py-1.5 font-mono text-[10px] leading-snug text-pv-warn backdrop-blur-sm">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{bannerMessage}</span>
             </div>
@@ -169,10 +167,10 @@ export function ChamberOverlay({
 
           {visualState.activeAlertCount > 0 && visualState.isConnected && !visualState.isStale && (
             <div
-              className={`flex items-center gap-2 rounded border px-2.5 py-1 font-mono text-[10px] backdrop-blur-sm ${
+              className={`flex items-center gap-2 rounded-sm border bg-pv-viewport-panel px-2.5 py-1 font-mono text-[10px] backdrop-blur-sm ${
                 visualState.criticalAlertCount > 0
-                  ? "border-pv-error/45 bg-pv-error/10 text-pv-error"
-                  : "border-pv-warn/40 bg-pv-warn/10 text-pv-warn"
+                  ? "border-pv-error/45 text-pv-error"
+                  : "border-pv-warn/40 text-pv-warn"
               }`}
             >
               <AlertTriangle className="h-3 w-3 shrink-0" />
@@ -186,8 +184,7 @@ export function ChamberOverlay({
 
         {/* Controls cluster */}
         <div className="pointer-events-auto flex flex-wrap items-center gap-2">
-          {/* Camera presets */}
-          <div className="flex items-center gap-1 rounded-md border border-pv-border/90 bg-pv-surface/85 p-1 backdrop-blur-sm">
+          <div className="flex items-center gap-1 rounded-sm border border-pv-viewport-border bg-pv-viewport-panel p-1 backdrop-blur-sm">
             <span className="flex items-center px-1.5 text-pv-ink-dim" aria-hidden="true">
               <Camera className="h-3.5 w-3.5" />
             </span>
@@ -196,7 +193,7 @@ export function ChamberOverlay({
                 key={opt.id}
                 type="button"
                 onClick={() => onSelectPreset(opt.id)}
-                className={`rounded px-2 py-1 font-mono text-[10px] font-medium tracking-wider transition-colors ${
+                className={`rounded-sm px-2 py-1 font-mono text-[10px] font-medium tracking-wider transition-colors ${
                   activePreset === opt.id
                     ? "bg-pv-accent-soft text-pv-accent"
                     : "text-pv-ink-muted hover:bg-pv-surface-elevated hover:text-pv-ink"
@@ -207,14 +204,13 @@ export function ChamberOverlay({
             ))}
           </div>
 
-          {/* Simulation controls */}
-          <div className="flex items-center gap-1 rounded-md border border-pv-border/90 bg-pv-surface/85 p-1 backdrop-blur-sm">
+          <div className="flex items-center gap-1 rounded-sm border border-pv-viewport-border bg-pv-viewport-panel p-1 backdrop-blur-sm">
             <button
               type="button"
               disabled={isBusy || isStreaming || wsState !== "connected"}
               onClick={() => void runControl("start")}
               aria-label="Start simulation"
-              className="inline-flex items-center gap-1 rounded px-2 py-1 font-mono text-[10px] font-medium text-pv-ok transition-colors hover:bg-pv-ok/15 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-sm px-2 py-1 font-mono text-[10px] font-medium text-pv-ok transition-colors hover:bg-pv-ok/10 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {pendingAction === "start" ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -228,7 +224,7 @@ export function ChamberOverlay({
               disabled={isBusy || !isStreaming || wsState !== "connected"}
               onClick={() => void runControl("pause")}
               aria-label="Pause simulation"
-              className="inline-flex items-center gap-1 rounded px-2 py-1 font-mono text-[10px] font-medium text-pv-warn transition-colors hover:bg-pv-warn/15 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-sm px-2 py-1 font-mono text-[10px] font-medium text-pv-warn transition-colors hover:bg-pv-warn/10 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {pendingAction === "pause" ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -242,7 +238,7 @@ export function ChamberOverlay({
               disabled={isBusy || wsState !== "connected"}
               onClick={() => void runControl("reset")}
               aria-label="Reset simulation"
-              className="inline-flex items-center gap-1 rounded px-2 py-1 font-mono text-[10px] font-medium text-pv-ink-muted transition-colors hover:bg-pv-error/15 hover:text-pv-error disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-sm px-2 py-1 font-mono text-[10px] font-medium text-pv-ink-muted transition-colors hover:bg-pv-error/10 hover:text-pv-error disabled:cursor-not-allowed disabled:opacity-40"
             >
               {pendingAction === "reset" ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -257,8 +253,7 @@ export function ChamberOverlay({
 
       {/* Bottom row */}
       <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
-        {/* Compact 4-channel telemetry strip */}
-        <div className="pointer-events-auto flex flex-wrap divide-x divide-pv-border/80 overflow-hidden rounded-md border border-pv-border/90 bg-pv-surface/85 backdrop-blur-sm">
+        <div className="pointer-events-auto flex flex-wrap divide-x divide-pv-border overflow-hidden rounded-sm border border-pv-viewport-border bg-pv-viewport-panel backdrop-blur-sm">
           <TelemetryReadout
             channel="plasma_temperature"
             reading={visualState.temperature}
@@ -281,12 +276,11 @@ export function ChamberOverlay({
           />
         </div>
 
-        {/* Scientific honesty disclaimer & interaction hint */}
         <div className="pointer-events-auto flex flex-col items-start gap-1 lg:items-end">
           <div className="font-mono text-[9px] uppercase tracking-[0.12em] text-pv-ink-dim">
             Drag to orbit · Scroll to zoom
           </div>
-          <div className="rounded border border-pv-border/80 bg-pv-canvas/85 px-2.5 py-1 font-mono text-[9px] text-pv-ink-dim backdrop-blur-sm">
+          <div className="rounded-sm border border-pv-viewport-border bg-pv-viewport-panel px-2.5 py-1 font-mono text-[9px] text-pv-ink-dim backdrop-blur-sm">
             Simulated chamber · Not a physically validated model · No hardware link
           </div>
         </div>

@@ -106,7 +106,7 @@ export function ChamberParticles({ stateRef }: ChamberParticlesProps) {
         fragmentShader: FRAGMENT_SHADER,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: THREE.NormalBlending,
         uniforms: {
           uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
           uColor,

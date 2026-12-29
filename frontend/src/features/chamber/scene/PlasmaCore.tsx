@@ -136,7 +136,7 @@ export function PlasmaCore({ stateRef }: PlasmaCoreProps) {
       fragmentShader: FRAGMENT_SHADER,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
       uniforms: u,
     });
     return { shaderMaterial: mat, uniforms: u };
@@ -200,13 +200,13 @@ export function PlasmaCore({ stateRef }: PlasmaCoreProps) {
     if (haloMatRef.current) {
       haloMatRef.current.color.copy(smooth.primary);
       haloMatRef.current.opacity =
-        THREE.MathUtils.clamp(smooth.intensity * 0.14 * (0.6 + 0.5 * smooth.density), 0.02, 0.22);
+        THREE.MathUtils.clamp(smooth.intensity * 0.2 * (0.6 + 0.5 * smooth.density), 0.06, 0.32);
     }
 
     if (filamentMatRef.current) {
       filamentMatRef.current.color.copy(smooth.core);
       filamentMatRef.current.opacity =
-        THREE.MathUtils.clamp(smooth.intensity * 0.42, 0.04, 0.58);
+        THREE.MathUtils.clamp(smooth.intensity * 0.65, 0.14, 0.85);
     }
 
     if (groupRef.current) {
@@ -223,9 +223,9 @@ export function PlasmaCore({ stateRef }: PlasmaCoreProps) {
           ref={filamentMatRef}
           color="#cffafe"
           transparent
-          opacity={0.18}
+          opacity={0.42}
           depthWrite={false}
-          blending={THREE.AdditiveBlending}
+          blending={THREE.NormalBlending}
         />
       </mesh>
 
@@ -236,11 +236,11 @@ export function PlasmaCore({ stateRef }: PlasmaCoreProps) {
       <mesh geometry={geometries.halo} renderOrder={1}>
         <meshBasicMaterial
           ref={haloMatRef}
-          color="#22d3ee"
+          color="#0284c7"
           transparent
-          opacity={0.08}
+          opacity={0.16}
           depthWrite={false}
-          blending={THREE.AdditiveBlending}
+          blending={THREE.NormalBlending}
           side={THREE.BackSide}
         />
       </mesh>

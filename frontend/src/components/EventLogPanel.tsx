@@ -7,11 +7,18 @@ interface EventLogPanelProps {
   title?: string;
 }
 
-const LEVEL_DOT: Record<TelemetryEventLevel, string> = {
-  ok: "bg-pv-ok",
-  info: "bg-pv-accent",
-  warning: "bg-pv-warn",
-  critical: "bg-pv-error",
+const LEVEL_COLOR: Record<TelemetryEventLevel, string> = {
+  ok: "text-pv-ok",
+  info: "text-pv-accent",
+  warning: "text-pv-warn",
+  critical: "text-pv-error",
+};
+
+const LEVEL_LABEL: Record<TelemetryEventLevel, string> = {
+  ok: "OK",
+  info: "INFO",
+  warning: "WARN",
+  critical: "CRIT",
 };
 
 export function EventLogPanel({
@@ -22,52 +29,53 @@ export function EventLogPanel({
   const visible = events.slice(0, limit);
 
   return (
-    <section className="rounded-md border border-pv-border bg-pv-surface/95 p-4">
-      <div className="flex items-center justify-between border-b border-pv-border pb-3">
+    <section className="border-t border-pv-border pt-4">
+      <div className="flex items-baseline justify-between gap-2 pb-3">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-pv-ink">
+          <h3 className="text-[13px] font-semibold tracking-tight text-pv-ink">
             {title}
           </h3>
-          <p className="mt-0.5 text-xs text-pv-ink-dim">
-            Connection, lifecycle, and threshold transition events
+          <p className="mt-0.5 text-[11px] text-pv-ink-dim">
+            Connection, lifecycle, and threshold transition log
           </p>
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-pv-ink-dim tabular-nums">
+        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-pv-ink-dim tabular-nums">
           {events.length} logged
         </span>
       </div>
 
-      <div className="mt-3">
-        {visible.length === 0 ? (
-          <div className="rounded border border-dashed border-pv-border bg-pv-canvas/50 px-4 py-6 text-center font-mono text-xs text-pv-ink-dim">
-            No session events recorded yet.
-          </div>
-        ) : (
-          <ul className="divide-y divide-pv-border">
-            {visible.map((event) => (
-              <li
-                key={event.id}
-                className="flex items-start gap-3 py-2.5 text-xs"
-              >
-                <span
-                  className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${LEVEL_DOT[event.level]}`}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-medium text-pv-ink">
+      {visible.length === 0 ? (
+        <div className="border-t border-dashed border-pv-border py-6 font-mono text-[11px] text-pv-ink-dim">
+          No session events recorded yet.
+        </div>
+      ) : (
+        <div className="overflow-x-auto border-t border-pv-border">
+          <table className="w-full border-collapse text-left text-xs">
+            <tbody className="divide-y divide-pv-border">
+              {visible.map((event) => (
+                <tr key={event.id} className="align-top">
+                  <td className="w-[74px] whitespace-nowrap py-2.5 pr-3 font-mono text-[10px] tabular-nums text-pv-ink-dim">
+                    {formatUtcShort(event.timestamp)}
+                  </td>
+                  <td
+                    className={`w-[44px] whitespace-nowrap py-2.5 pr-3 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] ${LEVEL_COLOR[event.level]}`}
+                  >
+                    {LEVEL_LABEL[event.level]}
+                  </td>
+                  <td className="py-2.5">
+                    <div className="font-mono text-[11px] font-medium text-pv-ink">
                       {event.title}
-                    </span>
-                    <span className="font-mono text-[10px] tabular-nums text-pv-ink-dim">
-                      {formatUtcShort(event.timestamp)} UTC
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-pv-ink-muted">{event.detail}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-pv-ink-muted">
+                      {event.detail}
+                    </p>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }

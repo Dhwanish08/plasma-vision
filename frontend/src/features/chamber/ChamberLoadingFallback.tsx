@@ -9,16 +9,15 @@ export function ChamberLoadingFallback() {
       aria-busy="true"
       aria-label="Loading 3D plasma chamber viewport"
     >
-      <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-md border border-pv-border bg-pv-canvas px-6 text-center">
-        {/* Subtle concentric ring loader evoking the toroidal chamber */}
-        <div className="relative flex h-24 w-24 items-center justify-center">
-          <div className="absolute inset-0 rounded-full border border-pv-border-strong" />
-          <div className="absolute inset-1.5 animate-spin rounded-full border-2 border-transparent border-t-pv-accent border-r-pv-accent/40" />
-          <div className="absolute inset-5 rounded-full border border-dashed border-pv-accent/30" />
-          <div className="h-3 w-3 rounded-full bg-pv-accent/80 shadow-[0_0_16px_rgba(56,189,248,0.65)]" />
+      <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-sm border border-pv-border bg-pv-viewport px-6 text-center">
+        <div className="relative flex h-20 w-20 items-center justify-center">
+          <div className="absolute inset-0 rounded-full border border-pv-border" />
+          <div className="absolute inset-1.5 animate-spin rounded-full border border-transparent border-t-pv-accent border-r-pv-accent/40" />
+          <div className="absolute inset-4 rounded-full border border-dashed border-pv-border-strong" />
+          <div className="h-2 w-2 rounded-full bg-pv-accent/80" />
         </div>
 
-        <div className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-pv-accent">
+        <div className="mt-5 font-mono text-[10px] uppercase tracking-[0.18em] text-pv-accent">
           CHM-02 · Simulated Torus
         </div>
         <h2 className="mt-1.5 text-sm font-semibold tracking-tight text-pv-ink">
@@ -29,7 +28,7 @@ export function ChamberLoadingFallback() {
           in the background.
         </p>
 
-        <div className="mt-6 flex items-center gap-2 rounded border border-pv-border bg-pv-surface/80 px-3 py-1.5 font-mono text-[10px] text-pv-ink-dim">
+        <div className="mt-5 flex items-center gap-2 rounded-sm border border-pv-border bg-pv-surface px-3 py-1.5 font-mono text-[10px] text-pv-ink-dim">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-pv-accent" />
           <span>Fetching scene bundle…</span>
         </div>

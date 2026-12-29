@@ -41,8 +41,10 @@ interface CustomTooltipProps {
 function ChartTooltip({ active, label, payload }: CustomTooltipProps) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="rounded border border-pv-border-strong bg-pv-canvas/95 px-3 py-2 font-mono text-[11px] shadow-lg backdrop-blur-xs">
-      <div className="mb-1 text-pv-ink-dim">{label} UTC</div>
+    <div className="rounded-sm border border-pv-border-strong bg-pv-surface px-3 py-2 font-mono text-[11px] shadow-sm">
+      <div className="mb-1 border-b border-pv-border pb-1 text-[10px] text-pv-ink-dim">
+        {label} UTC
+      </div>
       <div className="space-y-1">
         {payload.map((entry) => {
           const id = entry.dataKey as TelemetryChannelId | undefined;
@@ -52,12 +54,12 @@ function ChartTooltip({ active, label, payload }: CustomTooltipProps) {
             <div key={meta.id} className="flex items-center justify-between gap-4">
               <span className="flex items-center gap-1.5 text-pv-ink-muted">
                 <span
-                  className="h-2 w-2 rounded-full"
+                  className="inline-block h-[2px] w-2.5"
                   style={{ backgroundColor: entry.color ?? meta.color }}
                 />
                 {meta.shortLabel}
               </span>
-              <span className="tabular-nums text-pv-ink">
+              <span className="font-medium tabular-nums text-pv-ink">
                 {entry.value.toFixed(meta.decimals)} {meta.unit}
               </span>
             </div>
@@ -84,13 +86,13 @@ export const TelemetryChartPanel = memo(function TelemetryChartPanel({
   })();
 
   return (
-    <section className="rounded-md border border-pv-border bg-pv-surface/95 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-pv-border pb-3">
+    <section className="flex flex-col border-t border-pv-border pt-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-pv-ink">
+          <h3 className="text-[13px] font-semibold tracking-tight text-pv-ink">
             {title}
           </h3>
-          <p className="mt-0.5 text-xs text-pv-ink-dim">{subtitle}</p>
+          <p className="mt-0.5 text-[11px] text-pv-ink-dim">{subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] text-pv-ink-muted">
@@ -99,7 +101,7 @@ export const TelemetryChartPanel = memo(function TelemetryChartPanel({
             return (
               <span key={channel} className="flex items-center gap-1.5">
                 <span
-                  className="h-2 w-2 rounded-full"
+                  className="inline-block h-[2px] w-3"
                   style={{ backgroundColor: meta.color }}
                 />
                 <span>
@@ -111,70 +113,109 @@ export const TelemetryChartPanel = memo(function TelemetryChartPanel({
         </div>
       </div>
 
-      <div className="relative mt-3" style={{ height }}>
+      <div className="relative mt-4" style={{ height }}>
         {!hasData ? (
-          <div className="flex h-full items-center justify-center rounded border border-dashed border-pv-border bg-pv-canvas/50 px-4 text-center font-mono text-xs text-pv-ink-dim">
+          <div className="flex h-full items-center justify-center rounded-sm border border-dashed border-pv-border bg-pv-surface/60 px-4 text-center font-mono text-[11px] text-pv-ink-dim">
             {emptyMessage}
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={data}
-              margin={{ top: 8, right: 12, left: -8, bottom: 0 }}
+              margin={{ top: 10, right: 34, left: -4, bottom: 2 }}
             >
               <CartesianGrid
-                stroke="#1e2937"
-                strokeDasharray="3 3"
+                stroke="#dfdcd5"
+                strokeDasharray="2 3"
                 vertical={false}
               />
               <XAxis
                 dataKey="time"
-                stroke="#5c6c82"
-                tick={{ fill: "#5c6c82", fontSize: 10, fontFamily: "ui-monospace, monospace" }}
-                tickLine={false}
-                axisLine={{ stroke: "#1e2937" }}
-                minTickGap={32}
+                stroke="#9ca3ab"
+                tick={{
+                  fill: "#6f7882",
+                  fontSize: 10,
+                  fontFamily: "JetBrains Mono, ui-monospace, monospace",
+                }}
+                tickLine={{ stroke: "#c9c5bc" }}
+                axisLine={{ stroke: "#c9c5bc" }}
+                minTickGap={36}
               />
               <YAxis
                 domain={yDomain}
-                stroke="#5c6c82"
-                tick={{ fill: "#5c6c82", fontSize: 10, fontFamily: "ui-monospace, monospace" }}
-                tickLine={false}
-                axisLine={{ stroke: "#1e2937" }}
-                width={48}
+                stroke="#9ca3ab"
+                tick={{
+                  fill: "#6f7882",
+                  fontSize: 10,
+                  fontFamily: "JetBrains Mono, ui-monospace, monospace",
+                }}
+                tickLine={{ stroke: "#c9c5bc" }}
+                axisLine={{ stroke: "#c9c5bc" }}
+                width={44}
               />
-              <Tooltip content={<ChartTooltip />} />
+              <Tooltip
+                content={<ChartTooltip />}
+                cursor={{ stroke: "#b4b0a5", strokeDasharray: "2 2" }}
+              />
 
               {primaryThresholdMeta?.warningHigh !== undefined && (
                 <ReferenceLine
                   y={primaryThresholdMeta.warningHigh}
-                  stroke="#fbbf24"
-                  strokeDasharray="4 4"
-                  strokeOpacity={0.6}
+                  stroke="#a66308"
+                  strokeDasharray="4 3"
+                  strokeOpacity={0.75}
+                  label={{
+                    value: `W ${primaryThresholdMeta.warningHigh}`,
+                    position: "right",
+                    fill: "#a66308",
+                    fontSize: 9,
+                    fontFamily: "JetBrains Mono, ui-monospace, monospace",
+                  }}
                 />
               )}
               {primaryThresholdMeta?.criticalHigh !== undefined && (
                 <ReferenceLine
                   y={primaryThresholdMeta.criticalHigh}
-                  stroke="#f87171"
-                  strokeDasharray="4 4"
-                  strokeOpacity={0.7}
+                  stroke="#a62f29"
+                  strokeDasharray="4 3"
+                  strokeOpacity={0.85}
+                  label={{
+                    value: `C ${primaryThresholdMeta.criticalHigh}`,
+                    position: "right",
+                    fill: "#a62f29",
+                    fontSize: 9,
+                    fontFamily: "JetBrains Mono, ui-monospace, monospace",
+                  }}
                 />
               )}
               {primaryThresholdMeta?.warningLow !== undefined && (
                 <ReferenceLine
                   y={primaryThresholdMeta.warningLow}
-                  stroke="#fbbf24"
-                  strokeDasharray="4 4"
-                  strokeOpacity={0.6}
+                  stroke="#a66308"
+                  strokeDasharray="4 3"
+                  strokeOpacity={0.75}
+                  label={{
+                    value: `W ${primaryThresholdMeta.warningLow}`,
+                    position: "right",
+                    fill: "#a66308",
+                    fontSize: 9,
+                    fontFamily: "JetBrains Mono, ui-monospace, monospace",
+                  }}
                 />
               )}
               {primaryThresholdMeta?.criticalLow !== undefined && (
                 <ReferenceLine
                   y={primaryThresholdMeta.criticalLow}
-                  stroke="#f87171"
-                  strokeDasharray="4 4"
-                  strokeOpacity={0.7}
+                  stroke="#a62f29"
+                  strokeDasharray="4 3"
+                  strokeOpacity={0.85}
+                  label={{
+                    value: `C ${primaryThresholdMeta.criticalLow}`,
+                    position: "right",
+                    fill: "#a62f29",
+                    fontSize: 9,
+                    fontFamily: "JetBrains Mono, ui-monospace, monospace",
+                  }}
                 />
               )}
 
@@ -189,7 +230,7 @@ export const TelemetryChartPanel = memo(function TelemetryChartPanel({
                     strokeWidth={1.75}
                     dot={false}
                     isAnimationActive={false}
-                    activeDot={{ r: 3.5, strokeWidth: 0, fill: meta.color }}
+                    activeDot={{ r: 3, strokeWidth: 1, stroke: "#fafaf8", fill: meta.color }}
                   />
                 );
               })}

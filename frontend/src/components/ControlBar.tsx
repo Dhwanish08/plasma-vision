@@ -4,8 +4,6 @@ import {
   Play,
   RefreshCw,
   RotateCcw,
-  Wifi,
-  WifiOff,
 } from "lucide-react";
 import { formatUtcTime } from "../lib/channels";
 import type {
@@ -24,6 +22,9 @@ interface ControlBarProps {
   pendingAction: TelemetryControlAction | null;
   onControl: (action: TelemetryControlAction) => void;
   onRefresh: () => void;
+  /** Optional editorial header context for the Overview page */
+  title?: string;
+  experimentId?: string;
 }
 
 function getSimTone(status: TelemetryStreamStatus | null): BadgeTone {
@@ -56,6 +57,8 @@ export function ControlBar({
   pendingAction,
   onControl,
   onRefresh,
+  title,
+  experimentId = "PV-SYN-042",
 }: ControlBarProps) {
   const isBusy = pendingAction !== null;
   const isStreaming = status?.status === "streaming";
@@ -63,138 +66,192 @@ export function ControlBar({
 
   const wsLabel =
     wsState === "reconnecting" && reconnectAttempt > 0
-      ? `reconnecting #${reconnectAttempt}`
+      ? `retrying #${reconnectAttempt}`
       : wsState;
 
   return (
-    <section className="rounded-md border border-pv-border bg-pv-surface/95 p-4">
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-        {/* Status Indicators (strictly separating Simulation vs Connection state) */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <section className="border-b border-pv-border pb-5">
+      {title && (
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-pv-ink-dim">
-              Simulation State
+            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-pv-ink-dim">
+              Experiment {experimentId} · Synthetic Reference Run
             </div>
-            <div className="mt-1 flex items-center gap-2">
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-pv-ink">
+              {title}
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              disabled={isBusy || isStreaming}
+              onClick={() => onControl("start")}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-pv-accent bg-pv-accent px-3 py-1.5 font-mono text-[11px] font-medium text-white transition-colors hover:bg-pv-accent/90 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {pendingAction === "start" ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Play className="h-3.5 w-3.5" />
+              )}
+              Start
+            </button>
+
+            <button
+              type="button"
+              disabled={isBusy || isPausedOrIdle}
+              onClick={() => onControl("pause")}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-pv-border-strong bg-pv-surface px-3 py-1.5 font-mono text-[11px] font-medium text-pv-ink transition-colors hover:bg-pv-surface-elevated disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {pendingAction === "pause" ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Pause className="h-3.5 w-3.5" />
+              )}
+              Pause
+            </button>
+
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => onControl("reset")}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-pv-border bg-pv-surface px-3 py-1.5 font-mono text-[11px] font-medium text-pv-ink-muted transition-colors hover:border-pv-error/40 hover:text-pv-error disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {pendingAction === "reset" ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RotateCcw className="h-3.5 w-3.5" />
+              )}
+              Reset
+            </button>
+
+            <button
+              type="button"
+              aria-label="Refresh telemetry snapshot"
+              onClick={onRefresh}
+              className="inline-flex items-center rounded-sm border border-pv-border bg-pv-surface p-1.5 text-pv-ink-muted transition-colors hover:border-pv-border-strong hover:text-pv-ink"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <dl className="flex flex-wrap items-center gap-x-7 gap-y-3 font-mono text-[11px]">
+          <div>
+            <dt className="text-[9px] uppercase tracking-[0.16em] text-pv-ink-dim">
+              Simulation Status
+            </dt>
+            <dd className="mt-1 flex items-center gap-1.5">
               <StatusBadge
                 label={status ? `${status.status} · ${status.system_state}` : "unknown"}
                 tone={getSimTone(status)}
                 pulse={Boolean(isStreaming && !isStale)}
               />
               {isStale && <StatusBadge label="stale" tone="warn" />}
-            </div>
+            </dd>
           </div>
-
-          <div className="hidden h-8 w-px bg-pv-border sm:block" />
 
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-pv-ink-dim">
-              WS Connection
-            </div>
-            <div className="mt-1 flex items-center gap-2">
-              {wsState === "connected" ? (
-                <Wifi className="h-3.5 w-3.5 text-pv-accent" />
-              ) : (
-                <WifiOff className="h-3.5 w-3.5 text-pv-warn" />
-              )}
+            <dt className="text-[9px] uppercase tracking-[0.16em] text-pv-ink-dim">
+              Stream Link
+            </dt>
+            <dd className="mt-1">
               <StatusBadge label={wsLabel} tone={getWsTone(wsState)} />
-            </div>
+            </dd>
           </div>
 
-          <div className="hidden h-8 w-px bg-pv-border sm:block" />
-
-          <div className="flex items-center gap-5 font-mono text-[11px]">
-            <div>
-              <div className="text-[10px] uppercase tracking-[0.14em] text-pv-ink-dim">
-                Sequence
-              </div>
-              <div className="mt-1 tabular-nums text-pv-ink">
-                {status ? `#${status.sequence}` : "—"}
-              </div>
-            </div>
-            <div>
-              <div className="text-[10px] uppercase tracking-[0.14em] text-pv-ink-dim">
-                Last Update
-              </div>
-              <div className="mt-1 tabular-nums text-pv-ink">
-                {formatUtcTime(lastUpdateAt)}
-              </div>
-            </div>
-            <div className="hidden sm:block">
-              <div className="text-[10px] uppercase tracking-[0.14em] text-pv-ink-dim">
-                Rate
-              </div>
-              <div className="mt-1 tabular-nums text-pv-ink-muted">
-                {status ? `${status.frequency_hz.toFixed(1)} Hz` : "—"}
-              </div>
-            </div>
+          <div>
+            <dt className="text-[9px] uppercase tracking-[0.16em] text-pv-ink-dim">
+              Data Source
+            </dt>
+            <dd className="mt-1 text-pv-ink-muted">
+              Synthetic Simulator (Non-physical)
+            </dd>
           </div>
-        </div>
 
-        {/* Lifecycle Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={isBusy || isStreaming}
-            onClick={() => onControl("start")}
-            className="inline-flex items-center gap-1.5 rounded border border-pv-ok/40 bg-pv-ok/10 px-3 py-1.5 font-mono text-xs font-medium text-pv-ok transition-colors hover:bg-pv-ok/20 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {pendingAction === "start" ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Play className="h-3.5 w-3.5" />
-            )}
-            Start
-          </button>
+          <div>
+            <dt className="text-[9px] uppercase tracking-[0.16em] text-pv-ink-dim">
+              Sampling Rate
+            </dt>
+            <dd className="mt-1 tabular-nums text-pv-ink">
+              {status ? `${status.frequency_hz.toFixed(1)} Hz` : "—"}
+            </dd>
+          </div>
 
-          <button
-            type="button"
-            disabled={isBusy || isPausedOrIdle}
-            onClick={() => onControl("pause")}
-            className="inline-flex items-center gap-1.5 rounded border border-pv-warn/40 bg-pv-warn/10 px-3 py-1.5 font-mono text-xs font-medium text-pv-warn transition-colors hover:bg-pv-warn/20 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {pendingAction === "pause" ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Pause className="h-3.5 w-3.5" />
-            )}
-            Pause
-          </button>
+          <div>
+            <dt className="text-[9px] uppercase tracking-[0.16em] text-pv-ink-dim">
+              Frame Seq
+            </dt>
+            <dd className="mt-1 tabular-nums text-pv-ink">
+              {status ? `#${status.sequence}` : "—"}
+            </dd>
+          </div>
 
-          <button
-            type="button"
-            disabled={isBusy}
-            onClick={() => onControl("reset")}
-            className="inline-flex items-center gap-1.5 rounded border border-pv-border-strong bg-pv-surface-elevated px-3 py-1.5 font-mono text-xs font-medium text-pv-ink-muted transition-colors hover:border-pv-error/45 hover:text-pv-error disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {pendingAction === "reset" ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <RotateCcw className="h-3.5 w-3.5" />
-            )}
-            Reset
-          </button>
+          <div>
+            <dt className="text-[9px] uppercase tracking-[0.16em] text-pv-ink-dim">
+              Last Sample
+            </dt>
+            <dd className="mt-1 tabular-nums text-pv-ink-muted">
+              {formatUtcTime(lastUpdateAt)}
+            </dd>
+          </div>
+        </dl>
 
-          <button
-            type="button"
-            aria-label="Refresh telemetry snapshot"
-            onClick={onRefresh}
-            className="inline-flex items-center gap-1.5 rounded border border-pv-border bg-pv-canvas px-2.5 py-1.5 font-mono text-xs text-pv-ink-muted transition-colors hover:border-pv-accent/40 hover:text-pv-ink"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </div>
+        {!title && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              disabled={isBusy || isStreaming}
+              onClick={() => onControl("start")}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-pv-accent bg-pv-accent px-3 py-1.5 font-mono text-[11px] font-medium text-white transition-colors hover:bg-pv-accent/90 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {pendingAction === "start" ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Play className="h-3.5 w-3.5" />
+              )}
+              Start
+            </button>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-pv-border pt-2.5 font-mono text-[10px] text-pv-ink-dim">
-        <span>
-          Source: Illustrative synthetic simulator (non-physical model, no hardware link).
-        </span>
-        {status && (
-          <span className="tabular-nums">
-            Buffer {status.history_length}/{status.history_capacity} · Seed {status.seed} · Clients{" "}
-            {status.active_connections}
-          </span>
+            <button
+              type="button"
+              disabled={isBusy || isPausedOrIdle}
+              onClick={() => onControl("pause")}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-pv-border-strong bg-pv-surface px-3 py-1.5 font-mono text-[11px] font-medium text-pv-ink transition-colors hover:bg-pv-surface-elevated disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {pendingAction === "pause" ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Pause className="h-3.5 w-3.5" />
+              )}
+              Pause
+            </button>
+
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => onControl("reset")}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-pv-border bg-pv-surface px-3 py-1.5 font-mono text-[11px] font-medium text-pv-ink-muted transition-colors hover:border-pv-error/40 hover:text-pv-error disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {pendingAction === "reset" ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RotateCcw className="h-3.5 w-3.5" />
+              )}
+              Reset
+            </button>
+
+            <button
+              type="button"
+              aria-label="Refresh telemetry snapshot"
+              onClick={onRefresh}
+              className="inline-flex items-center rounded-sm border border-pv-border bg-pv-surface p-1.5 text-pv-ink-muted transition-colors hover:border-pv-border-strong hover:text-pv-ink"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+            </button>
+          </div>
         )}
       </div>
     </section>

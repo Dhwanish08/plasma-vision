@@ -93,25 +93,25 @@ export function ToroidalChamber() {
       {/* Translucent tinted vacuum vessel cutaway shell */}
       <mesh geometry={geometries.vesselOuter} renderOrder={2}>
         <meshPhysicalMaterial
-          color="#162233"
-          metalness={0.55}
-          roughness={0.28}
+          color="#1e2d40"
+          metalness={0.48}
+          roughness={0.3}
           transparent
-          opacity={0.18}
+          opacity={0.14}
           depthWrite={false}
           side={THREE.DoubleSide}
-          clearcoat={0.6}
-          clearcoatRoughness={0.25}
+          clearcoat={0.5}
+          clearcoatRoughness={0.28}
         />
       </mesh>
 
       {/* Subtle structural wireframe ribs on vacuum vessel */}
       <mesh geometry={geometries.vesselInnerRib}>
         <meshBasicMaterial
-          color="#26384f"
+          color="#3f556e"
           wireframe
           transparent
-          opacity={0.18}
+          opacity={0.2}
           depthWrite={false}
         />
       </mesh>
@@ -122,18 +122,16 @@ export function ToroidalChamber() {
           <group position={[majorRadius, 0, 0]}>
             <mesh geometry={geometries.tfCoil} castShadow receiveShadow>
               <meshStandardMaterial
-                color="#1c2736"
+                color="#2a3646"
                 metalness={0.82}
-                roughness={0.32}
+                roughness={0.34}
               />
             </mesh>
             <mesh geometry={geometries.tfCoilTrim}>
               <meshStandardMaterial
-                color="#334a66"
-                metalness={0.75}
-                roughness={0.25}
-                emissive="#0ea5e9"
-                emissiveIntensity={0.08}
+                color="#526478"
+                metalness={0.78}
+                roughness={0.26}
               />
             </mesh>
           </group>
@@ -147,7 +145,7 @@ export function ToroidalChamber() {
           geometry={geometries.pfOuterUpper}
           position={[0, y, 0]}
         >
-          <meshStandardMaterial color="#1f2d40" metalness={0.85} roughness={0.3} />
+          <meshStandardMaterial color="#36414f" metalness={0.85} roughness={0.28} />
         </mesh>
       ))}
       {[1.42, -1.42].map((y, idx) => (
@@ -156,14 +154,14 @@ export function ToroidalChamber() {
           geometry={geometries.pfInnerUpper}
           position={[0, y, 0]}
         >
-          <meshStandardMaterial color="#25364d" metalness={0.8} roughness={0.28} />
+          <meshStandardMaterial color="#405064" metalness={0.82} roughness={0.26} />
         </mesh>
       ))}
 
       {/* Central solenoid column */}
       <group name="central-solenoid">
         <mesh geometry={geometries.solenoidCore} castShadow receiveShadow>
-          <meshStandardMaterial color="#131c28" metalness={0.88} roughness={0.34} />
+          <meshStandardMaterial color="#1a2430" metalness={0.78} roughness={0.4} />
         </mesh>
         {solenoidRingHeights.map((y, idx) => (
           <mesh
@@ -172,23 +170,21 @@ export function ToroidalChamber() {
             position={[0, y, 0]}
           >
             <meshStandardMaterial
-              color="#2c3e54"
-              metalness={0.86}
-              roughness={0.26}
-              emissive="#0284c7"
-              emissiveIntensity={0.06}
+              color="#475a70"
+              metalness={0.88}
+              roughness={0.24}
             />
           </mesh>
         ))}
         <mesh geometry={geometries.solenoidCap} position={[0, 1.56, 0]}>
-          <meshStandardMaterial color="#1e293b" metalness={0.82} roughness={0.3} />
+          <meshStandardMaterial color="#2b3848" metalness={0.84} roughness={0.3} />
         </mesh>
         <mesh
           geometry={geometries.solenoidCap}
           position={[0, -1.56, 0]}
           rotation={[Math.PI, 0, 0]}
         >
-          <meshStandardMaterial color="#1e293b" metalness={0.82} roughness={0.3} />
+          <meshStandardMaterial color="#2b3848" metalness={0.84} roughness={0.3} />
         </mesh>
       </group>
 
@@ -231,15 +227,15 @@ export function ToroidalChamber() {
       {/* Pedestal base */}
       <group position={[0, -2.06, 0]}>
         <mesh geometry={geometries.pedestalBase} receiveShadow>
-          <meshStandardMaterial color="#0b1119" metalness={0.62} roughness={0.55} />
+          <meshStandardMaterial color="#2a333f" metalness={0.55} roughness={0.48} />
         </mesh>
         <mesh geometry={geometries.pedestalRing} position={[0, 0.12, 0]}>
           <meshStandardMaterial
-            color="#1e2f44"
-            metalness={0.75}
-            roughness={0.3}
-            emissive="#0ea5e9"
-            emissiveIntensity={0.12}
+            color="#0284c7"
+            metalness={0.65}
+            roughness={0.28}
+            emissive="#0284c7"
+            emissiveIntensity={0.2}
           />
         </mesh>
       </group>

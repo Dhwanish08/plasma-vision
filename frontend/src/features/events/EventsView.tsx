@@ -26,37 +26,45 @@ export function EventsView({ telemetry }: EventsViewProps) {
   }, [telemetry.events, filter]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-5xl space-y-8">
       <AlertFeed
         alerts={telemetry.activeAlerts}
         hasFrame={telemetry.latestFrame !== null}
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        {FILTERS.map((item) => {
-          const active = item.id === filter;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setFilter(item.id)}
-              className={`rounded border px-3 py-1 font-mono text-xs transition-colors ${
-                active
-                  ? "border-pv-accent/40 bg-pv-accent-soft text-pv-accent"
-                  : "border-pv-border bg-pv-surface text-pv-ink-muted hover:border-pv-border-strong hover:text-pv-ink"
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
+      <div className="space-y-4">
+        <div
+          className="flex flex-wrap items-center gap-5 border-b border-pv-border"
+          role="tablist"
+          aria-label="Filter session events"
+        >
+          {FILTERS.map((item) => {
+            const active = item.id === filter;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(item.id)}
+                className={`-mb-px border-b-2 pb-2.5 font-mono text-[11px] transition-colors ${
+                  active
+                    ? "border-pv-accent font-medium text-pv-ink"
+                    : "border-transparent text-pv-ink-dim hover:text-pv-ink"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
 
-      <EventLogPanel
-        events={filteredEvents}
-        limit={80}
-        title="Session Event Log"
-      />
+        <EventLogPanel
+          events={filteredEvents}
+          limit={80}
+          title="Session Event Log"
+        />
+      </div>
     </div>
   );
 }

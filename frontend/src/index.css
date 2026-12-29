@@ -1,21 +1,38 @@
 @import "tailwindcss";
 
 @theme {
-  --color-pv-canvas: #070b10;
-  --color-pv-surface: #0d131b;
-  --color-pv-surface-elevated: #121a24;
-  --color-pv-border: #1e2937;
-  --color-pv-border-strong: #2c3b4f;
-  --color-pv-ink: #e2e8f0;
-  --color-pv-ink-muted: #8b9bb0;
-  --color-pv-ink-dim: #5c6c82;
-  --color-pv-accent: #38bdf8;
-  --color-pv-accent-soft: #0c2638;
-  --color-pv-ok: #34d399;
-  --color-pv-warn: #fbbf24;
-  --color-pv-error: #f87171;
+  /* Warm archival off-white / pale graphite laboratory palette */
+  --color-pv-canvas: #f4f3ef;
+  --color-pv-surface: #fafaf8;
+  --color-pv-surface-elevated: #eceae4;
+  --color-pv-sidebar: #efede8;
+
+  /* Hairline dividers */
+  --color-pv-border: #d7d4cc;
+  --color-pv-border-strong: #b4b0a5;
+
+  /* High-contrast charcoal & slate typography */
+  --color-pv-ink: #1b2024;
+  --color-pv-ink-muted: #4b545d;
+  --color-pv-ink-dim: #6f7882;
+
+  /* Restrained scientific teal, amber, and warm oxide red */
+  --color-pv-accent: #0f5c6e;
+  --color-pv-accent-soft: #e3eff1;
+  --color-pv-ok: #1f6b4f;
+  --color-pv-warn: #a66308;
+  --color-pv-error: #a62f29;
+
+  /* Light studio viewport tokens harmonized with the scientific workstation */
+  --color-pv-viewport: #f0eee9;
+  --color-pv-viewport-panel: rgba(250, 250, 248, 0.9);
+  --color-pv-viewport-border: rgba(27, 32, 36, 0.14);
+  --color-pv-viewport-ink: #1b2024;
+  --color-pv-viewport-muted: #4b545d;
+  --color-pv-viewport-dim: #6f7882;
+
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -30,14 +47,13 @@
     background-color: var(--color-pv-canvas);
     color: var(--color-pv-ink);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
-}
 
-.pv-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(30, 41, 55, 0.28) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 41, 55, 0.28) 1px, transparent 1px);
-  background-size: 28px 28px;
+  ::selection {
+    background-color: var(--color-pv-accent-soft);
+    color: var(--color-pv-ink);
+  }
 }
 
 .tabular-nums {

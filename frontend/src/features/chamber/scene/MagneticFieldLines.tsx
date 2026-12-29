@@ -71,7 +71,7 @@ export function MagneticFieldLines({ stateRef }: MagneticFieldLinesProps) {
       }
 
       const curve = new THREE.CatmullRomCurve3(pts, true);
-      const geometry = new THREE.TubeGeometry(curve, 240, 0.014, 6, true);
+      const geometry = new THREE.TubeGeometry(curve, 240, 0.011, 6, true);
       const uTime = { value: 0 };
       const uOpacity = { value: 0.3 };
       const uColor = { value: new THREE.Color("#38bdf8") };
@@ -80,7 +80,7 @@ export function MagneticFieldLines({ stateRef }: MagneticFieldLinesProps) {
         fragmentShader: FRAGMENT_SHADER,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: THREE.NormalBlending,
         uniforms: {
           uTime,
           uOpacity,
@@ -111,11 +111,11 @@ export function MagneticFieldLines({ stateRef }: MagneticFieldLinesProps) {
     const speed = s.isAnimating ? 0.35 + bNorm * 1.15 : 0.0;
     const targetOpacity = s.isConnected
       ? s.isAnimating
-        ? 0.28 + bNorm * 0.42
+        ? 0.42 + bNorm * 0.36
         : s.mode === "paused"
-          ? 0.22
-          : 0.14
-      : 0.09;
+          ? 0.32
+          : 0.22
+      : 0.14;
 
     smooth.time += dt * speed;
     smooth.opacity = THREE.MathUtils.damp(smooth.opacity, targetOpacity, 3.0, dt);

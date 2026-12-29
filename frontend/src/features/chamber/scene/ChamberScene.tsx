@@ -23,10 +23,10 @@ const CAMERA_PRESETS: Record<
   CameraPresetId,
   { position: [number, number, number]; target: [number, number, number] }
 > = {
-  iso: { position: [6.8, 4.4, 7.6], target: [0, -0.15, 0] },
-  top: { position: [0.01, 10.6, 0.01], target: [0, 0, 0] },
-  side: { position: [9.8, 1.0, 0.0], target: [0, -0.1, 0] },
-  core: { position: [4.2, 2.1, 4.6], target: [1.4, 0, 1.0] },
+  iso: { position: [6.2, 3.8, 7.0], target: [0, -0.18, 0] },
+  top: { position: [0.01, 10.2, 0.01], target: [0, 0, 0] },
+  side: { position: [9.4, 0.9, 0.0], target: [0, -0.1, 0] },
+  core: { position: [4.0, 2.0, 4.4], target: [1.3, 0, 0.9] },
 };
 
 function DynamicPlasmaLights({
@@ -152,7 +152,7 @@ function CameraRig({ cameraRequest }: { cameraRequest: CameraRequest }) {
 function LabFloorGrid() {
   return (
     <group position={[0, -2.18, 0]}>
-      <gridHelper args={[24, 24, "#1e2937", "#111a26"]} />
+      <gridHelper args={[24, 24, "#c8c4ba", "#dfdcd4"]} />
     </group>
   );
 }
@@ -222,21 +222,26 @@ export function ChamberScene({ stateRef, cameraRequest }: ChamberSceneProps) {
         canvas.addEventListener("webglcontextlost", handleContextLost, false);
       }}
     >
-      <color attach="background" args={["#070b10"]} />
-      <fog attach="fog" args={["#070b10", 13, 30]} />
+      <color attach="background" args={["#f0eee9"]} />
+      <fog attach="fog" args={["#f0eee9", 15, 34]} />
 
-      {/* Restrained laboratory lighting */}
-      <ambientLight intensity={0.28} color="#94a3b8" />
-      <hemisphereLight args={["#38bdf8", "#0f172a", 0.45]} />
+      {/* Bright studio lighting for crisp CAD-grade material read on light backdrop */}
+      <ambientLight intensity={0.78} color="#f8f7f4" />
+      <hemisphereLight args={["#ffffff", "#d4d0c8", 0.95]} />
       <directionalLight
         position={[7, 10, 6]}
-        intensity={1.35}
-        color="#e2e8f0"
+        intensity={1.9}
+        color="#ffffff"
       />
       <directionalLight
-        position={[-8, 4, -6]}
+        position={[-8, 6, -6]}
+        intensity={0.9}
+        color="#dbeafe"
+      />
+      <directionalLight
+        position={[0, -3, 8]}
         intensity={0.45}
-        color="#38bdf8"
+        color="#e5e7eb"
       />
 
       <DynamicPlasmaLights stateRef={stateRef} />

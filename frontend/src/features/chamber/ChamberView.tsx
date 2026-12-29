@@ -76,7 +76,7 @@ export function ChamberView({ telemetry }: ChamberViewProps) {
 
   return (
     <section className="mx-auto flex h-[calc(100vh-8.5rem)] min-h-[520px] max-w-[1600px] flex-col">
-      <div className="relative flex-1 overflow-hidden rounded-md border border-pv-border bg-pv-canvas">
+      <div className="relative flex-1 overflow-hidden rounded-sm border border-pv-border-strong bg-pv-viewport">
         <ChamberErrorBoundary>
           <ChamberScene stateRef={stateRef} cameraRequest={cameraRequest} />
         </ChamberErrorBoundary>

@@ -5,25 +5,19 @@ import {
   type ChannelMeta,
 } from "../lib/channels";
 import type { ChannelStatus } from "../types/api";
-import { StatusBadge, type BadgeTone } from "./StatusBadge";
 
 interface ChannelCardProps {
   meta: ChannelMeta;
   value: number | undefined;
   status: ChannelStatus | undefined;
   isStale: boolean;
+  variant?: "primary" | "secondary";
 }
 
-const STATUS_TO_TONE: Record<ChannelStatus, BadgeTone> = {
-  nominal: "ok",
-  warning: "warn",
-  critical: "critical",
-};
-
-const STATUS_BORDER: Record<ChannelStatus, string> = {
-  nominal: "border-pv-border hover:border-pv-border-strong",
-  warning: "border-pv-warn/45",
-  critical: "border-pv-error/55",
+const STATUS_LABEL_CLASS: Record<ChannelStatus, string> = {
+  nominal: "text-pv-ok",
+  warning: "text-pv-warn",
+  critical: "text-pv-error",
 };
 
 const BAR_FILL: Record<ChannelStatus, string> = {
@@ -43,51 +37,72 @@ export const ChannelCard = memo(function ChannelCard({
   value,
   status,
   isStale,
+  variant = "primary",
 }: ChannelCardProps) {
   const hasValue = value !== undefined && Number.isFinite(value);
-  const borderClass =
-    hasValue && status ? STATUS_BORDER[status] : "border-pv-border";
   const fillPct = hasValue ? toPercent(value, meta.min, meta.max) : 0;
+  const isPrimary = variant === "primary";
+
+  const statusText = hasValue && status ? (isStale ? "stale" : status) : "no data";
+  const statusClass =
+    hasValue && status
+      ? isStale
+        ? "text-pv-warn"
+        : STATUS_LABEL_CLASS[status]
+      : "text-pv-ink-dim";
 
   return (
     <article
-      className={`flex flex-col justify-between rounded-md border bg-pv-surface/95 p-4 transition-colors ${borderClass}`}
+      className={`flex flex-col justify-between ${
+        isPrimary ? "py-1 pr-2" : "py-1 pr-2"
+      }`}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-baseline justify-between gap-2">
         <div className="min-w-0">
-          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-pv-ink-dim">
+          <span className="font-mono text-[10px] tracking-[0.08em] text-pv-ink-dim">
             {meta.code}
-          </div>
-          <h3 className="mt-0.5 truncate text-xs font-medium text-pv-ink-muted">
+          </span>
+          <h3
+            className={`mt-0.5 truncate ${
+              isPrimary
+                ? "text-xs font-semibold text-pv-ink"
+                : "text-xs font-medium text-pv-ink-muted"
+            }`}
+          >
             {meta.label}
           </h3>
         </div>
-        {hasValue && status ? (
-          <StatusBadge
-            label={isStale ? "stale" : status}
-            tone={isStale ? "warn" : STATUS_TO_TONE[status]}
-          />
-        ) : (
-          <StatusBadge label="no data" tone="neutral" />
-        )}
+        <span
+          className={`shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] ${statusClass}`}
+        >
+          {statusText}
+        </span>
       </div>
 
-      <div className="mt-4 flex items-baseline gap-2">
+      <div className={`flex items-baseline gap-1.5 ${isPrimary ? "mt-3" : "mt-2"}`}>
         <span
-          className={`font-mono text-2xl font-semibold tracking-tight tabular-nums ${
-            hasValue ? "text-pv-ink" : "text-pv-ink-dim"
+          className={`font-mono font-semibold tracking-tight tabular-nums ${
+            isPrimary ? "text-[32px] leading-none" : "text-xl leading-none"
+          } ${
+            hasValue
+              ? status === "critical" && !isStale
+                ? "text-pv-error"
+                : status === "warning" && !isStale
+                  ? "text-pv-warn"
+                  : "text-pv-ink"
+              : "text-pv-ink-dim"
           }`}
         >
           {formatChannelValue(value, meta.decimals)}
         </span>
-        <span className="font-mono text-xs text-pv-ink-dim">{meta.unit}</span>
+        <span className="font-mono text-[11px] text-pv-ink-dim">{meta.unit}</span>
       </div>
 
-      <div className="mt-4">
-        <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-pv-canvas">
+      <div className={isPrimary ? "mt-3.5" : "mt-2.5"}>
+        <div className="relative h-[3px] w-full bg-pv-surface-elevated">
           {hasValue && (
             <div
-              className={`h-full rounded-full transition-[width] duration-300 ${
+              className={`h-full transition-[width] duration-300 ${
                 isStale
                   ? "bg-pv-ink-dim"
                   : status
@@ -100,34 +115,34 @@ export const ChannelCard = memo(function ChannelCard({
           {meta.warningLow !== undefined && (
             <span
               title={`Warning low: ${meta.warningLow} ${meta.unit}`}
-              className="absolute inset-y-0 w-px bg-pv-warn/80"
+              className="absolute -inset-y-[2px] w-[1px] bg-pv-warn"
               style={{ left: `${toPercent(meta.warningLow, meta.min, meta.max)}%` }}
             />
           )}
           {meta.criticalLow !== undefined && (
             <span
               title={`Critical low: ${meta.criticalLow} ${meta.unit}`}
-              className="absolute inset-y-0 w-px bg-pv-error/90"
+              className="absolute -inset-y-[2px] w-[1.5px] bg-pv-error"
               style={{ left: `${toPercent(meta.criticalLow, meta.min, meta.max)}%` }}
             />
           )}
           {meta.warningHigh !== undefined && (
             <span
               title={`Warning high: ${meta.warningHigh} ${meta.unit}`}
-              className="absolute inset-y-0 w-px bg-pv-warn/80"
+              className="absolute -inset-y-[2px] w-[1px] bg-pv-warn"
               style={{ left: `${toPercent(meta.warningHigh, meta.min, meta.max)}%` }}
             />
           )}
           {meta.criticalHigh !== undefined && (
             <span
               title={`Critical high: ${meta.criticalHigh} ${meta.unit}`}
-              className="absolute inset-y-0 w-px bg-pv-error/90"
+              className="absolute -inset-y-[2px] w-[1.5px] bg-pv-error"
               style={{ left: `${toPercent(meta.criticalHigh, meta.min, meta.max)}%` }}
             />
           )}
         </div>
 
-        <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[10px] text-pv-ink-dim tabular-nums">
+        <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] text-pv-ink-dim tabular-nums">
           <span>
             {meta.min}–{meta.max} {meta.unit}
           </span>
